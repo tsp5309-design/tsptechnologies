@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f1f3d"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="WorkDesk"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="WorkDesk Pro – Office Employee Portal"/>
+<title>WorkDesk Pro</title>
+<link rel="manifest" href="#" id="manifest-placeholder"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"/>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0f1f3d;--navy2:#1a3260;--accent:#2563eb;--accent2:#3b82f6;
+  --pale:#eff6ff;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--orange:#f97316;
+  --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;
+  --g400:#94a3b8;--g500:#64748b;--g600:#475569;--g700:#334155;--g800:#1e293b;
+  --white:#fff;
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;--r999:999px;
+  --sh1:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 12px rgba(0,0,0,.1);--sh3:0 8px 24px rgba(0,0,0,.12);
+  --nav-h:68px;--top-h:56px;
+}
+html,body{height:100%;overflow:hidden;background:var(--g50);font-family:'Nunito',sans-serif;color:var(--g800)}
+#app{height:100%;display:flex;flex-direction:column}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#1e4080 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;
+  transition:opacity .4s ease,transform .4s ease;
+}
+#splash.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.splash-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--accent2),var(--accent));
+  border-radius:22px;display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-size:36px;font-weight:800;color:#fff;
+  box-shadow:0 12px 40px rgba(37,99,235,.5);margin-bottom:20px;
+  animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 12px 40px rgba(37,99,235,.5)}50%{box-shadow:0 12px 60px rgba(37,99,235,.8)}}
+.splash-name{font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:#fff;margin-bottom:6px}
+.splash-sub{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:.08em;text-transform:uppercase}
+.splash-dots{display:flex;gap:8px;margin-top:40px}
+.splash-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);animation:dot .9s ease infinite}
+.splash-dots span:nth-child(2){animation-delay:.15s}
+.splash-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{transform:scale(.8);opacity:.4}40%{transform:scale(1.2);opacity:1}}
+
+/* ── LOGIN ── */
+#login-screen{
+  display:none;flex-direction:column;min-height:100vh;
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 55%,#1e4080 100%);
+  position:relative;overflow:hidden;
+}
+#login-screen.active{display:flex}
+.login-blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.04)}
+.login-blob.b1{width:300px;height:300px;top:-80px;right:-80px}
+.login-blob.b2{width:200px;height:200px;bottom:100px;left:-60px}
+.login-top{padding:60px 28px 32px;position:relative;z-index:1}
+.login-logo-row{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.login-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--accent2),var(--accent));
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:#fff}
+.login-brand{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:#fff}
+.login-brand-sub{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase}
+.login-h1{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:8px}
+.login-p{font-size:14px;color:rgba(255,255,255,.55)}
+.login-card{
+  background:var(--white);border-radius:28px 28px 0 0;padding:32px 24px 40px;
+  flex:1;position:relative;z-index:1;box-shadow:0 -8px 40px rgba(0,0,0,.2);
+}
+.form-lbl{font-size:12px;font-weight:700;color:var(--g500);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;display:block}
+.form-inp{
+  width:100%;padding:14px 16px;border:2px solid var(--g200);border-radius:var(--r12);
+  font-family:'Nunito',sans-serif;font-size:15px;color:var(--g800);background:var(--g50);
+  outline:none;transition:border .2s,box-shadow .2s;-webkit-appearance:none;
+}
+.form-inp:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.1)}
+.fgroup{margin-bottom:18px}
+.btn-login{
+  width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),var(--navy2));
+  color:#fff;border:none;border-radius:var(--r12);font-family:'Nunito',sans-serif;
+  font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.01em;
+  box-shadow:0 6px 20px rgba(37,99,235,.35);transition:transform .15s,box-shadow .15s;
+  -webkit-appearance:none;
+}
+.btn-login:active{transform:scale(.98);box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.login-hint{margin-top:20px;background:var(--pale);border-radius:var(--r12);padding:14px;text-align:center}
+.login-hint p{font-size:12px;color:var(--accent);font-weight:600;line-height:1.8}
+.err-msg{background:#fef2f2;border:1.5px solid #fecaca;color:#dc2626;padding:12px 14px;
+  border-radius:var(--r12);font-size:13px;font-weight:600;margin-bottom:16px;text-align:center}
+
+/* ── MAIN APP ── */
+#main-app{display:none;flex-direction:column;height:100%}
+#main-app.active{display:flex}
+
+/* TOPBAR */
+.topbar{
+  height:var(--top-h);background:var(--white);border-bottom:1px solid var(--g200);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+  flex-shrink:0;box-shadow:var(--sh1);position:relative;z-index:10;
+}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:30px;height:30px;background:linear-gradient(135deg,var(--accent2),var(--accent));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-size:13px;font-weight:800;color:#fff}
+.topbar-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:800;color:var(--navy)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.top-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--g200);
+  background:#fff;display:flex;align-items:center;justify-content:center;color:var(--g500);
+  cursor:pointer;position:relative;flex-shrink:0}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--red);
+  border-radius:50%;border:2px solid #fff}
+.avatar-top{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
+
+/* SCREENS */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{
+  position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--nav-h) + 12px);
+  display:none;opacity:0;transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease;
+}
+.screen.active{display:block;opacity:1;transform:translateY(0)}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  height:var(--nav-h);background:var(--white);border-top:1px solid var(--g200);
+  display:flex;align-items:stretch;flex-shrink:0;
+  box-shadow:0 -4px 20px rgba(0,0,0,.06);
+  padding-bottom:env(safe-area-inset-bottom);
+  position:relative;z-index:10;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;cursor:pointer;color:var(--g400);transition:color .15s;
+  position:relative;border:none;background:none;padding:8px 4px 4px;
+}
+.nav-item.active{color:var(--accent)}
+.nav-item.active::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:36px;height:3px;background:var(--accent);border-radius:0 0 4px 4px;
+}
+.nav-lbl{font-size:10px;font-weight:700;letter-spacing:.02em}
+.nav-badge{
+  position:absolute;top:6px;right:calc(50% - 16px);
+  background:var(--red);color:#fff;font-size:9px;font-weight:800;
+  padding:1px 5px;border-radius:99px;border:2px solid #fff;
+}
+
+/* ── COMMON COMPONENTS ── */
+.page-pad{padding:16px}
+.section-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--g500);margin-bottom:18px}
+
+/* Cards */
+.card{background:#fff;border-radius:var(--r16);border:1px solid var(--g200);box-shadow:var(--sh1);overflow:hidden;margin-bottom:14px}
+.card-hd{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:800;color:var(--navy)}
+.card-bd{padding:14px 16px}
+
+/* Stat cards */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-card{background:#fff;border-radius:var(--r16);border:1px solid var(--g200);padding:16px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-16px;right:-16px;width:70px;height:70px;
+  background:var(--sc,var(--pale));border-radius:50%;opacity:.6}
+.stat-icon{width:36px;height:36px;border-radius:10px;background:var(--sc,var(--pale));
+  display:flex;align-items:center;justify-content:center;margin-bottom:10px;flex-shrink:0}
+.stat-val{font-family:'Sora',sans-serif;font-size:24px;font-weight:800;color:var(--navy);line-height:1}
+.stat-lbl{font-size:11px;color:var(--g500);font-weight:600;margin-top:4px}
+.stat-note{font-size:11px;color:var(--green);font-weight:700;margin-top:4px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:var(--r999);font-size:11px;font-weight:700}
+.bg{background:#d1fae5;color:#065f46}.br{background:#fee2e2;color:#991b1b}
+.by{background:#fef3c7;color:#92400e}.bb{background:#dbeafe;color:#1e40af}
+.bgr{background:var(--g100);color:var(--g600)}.bo{background:#ffedd5;color:#9a3412}
+.bp{background:#ede9fe;color:#5b21b6}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:var(--r12);
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;
+  transition:transform .1s,box-shadow .1s;-webkit-appearance:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--navy2));color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-outline{background:#fff;color:var(--g700);border:1.5px solid var(--g200)}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:var(--r8)}
+.btn-full{width:100%;justify-content:center;padding:14px}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:10px;justify-content:center}
+
+/* List rows */
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--g100)}
+.list-row:last-child{border-bottom:none}
+.list-main{flex:1;min-width:0}
+.list-title{font-size:13px;font-weight:700;color:var(--g800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-sub{font-size:11px;color:var(--g400);margin-top:2px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--navy2));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,31,61,.5);z-index:200;
+  display:none;align-items:flex-end;justify-content:center;
+  animation:fadeIn .2s ease;
+}
+.modal-overlay.open{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-sheet{
+  background:#fff;border-radius:24px 24px 0 0;width:100%;max-height:90vh;overflow-y:auto;
+  padding-bottom:env(safe-area-inset-bottom);
+  animation:slideUp .3s cubic-bezier(.16,1,.3,1);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--g200);border-radius:2px;margin:12px auto 4px}
+.modal-hd{padding:8px 20px 16px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:800;color:var(--navy)}
+.modal-bd{padding:20px}
+.modal-ft{padding:12px 20px 20px;display:flex;gap:10px}
+
+/* Form */
+.fgroup{margin-bottom:16px}
+.flbl{font-size:11px;font-weight:700;color:var(--g500);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:5px}
+.finp,.fsel,.ftxt{
+  width:100%;padding:12px 14px;border:2px solid var(--g200);border-radius:var(--r12);
+  font-family:'Nunito',sans-serif;font-size:14px;color:var(--g800);background:var(--g50);
+  outline:none;transition:border .2s;-webkit-appearance:none;
+}
+.finp:focus,.fsel:focus,.ftxt:focus{border-color:var(--accent);background:#fff}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ftxt{resize:vertical;min-height:80px}
+
+/* ── DASHBOARD ── */
+.welcome-banner{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+  margin:16px 16px 0;border-radius:var(--r20);padding:20px;position:relative;overflow:hidden;
+}
+.welcome-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;
+  background:rgba(255,255,255,.06);border-radius:50%}
+.welcome-banner::after{content:'';position:absolute;bottom:-40px;right:40px;width:90px;height:90px;
+  background:rgba(255,255,255,.04);border-radius:50%}
+.wb-hi{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:4px}
+.wb-name{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:6px}
+.wb-date{font-size:12px;color:rgba(255,255,255,.45)}
+.wb-alert{margin-top:12px;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);
+  border-radius:10px;padding:8px 12px;font-size:12px;color:#fcd34d;font-weight:600}
+
+/* Quick actions */
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px}
+.quick-btn{background:#fff;border-radius:var(--r12);border:1px solid var(--g200);
+  padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  transition:transform .1s,box-shadow .1s}
+.quick-btn:active{transform:scale(.95)}
+.quick-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.quick-lbl{font-size:10px;font-weight:700;color:var(--g600);text-align:center;line-height:1.2}
+
+/* ── NOTIFICATIONS ── */
+.notif-card{
+  margin:0 16px 10px;background:#fff;border-radius:var(--r16);border:1px solid var(--g200);
+  padding:14px 16px;border-left:4px solid var(--nc,var(--g300));
+  transition:box-shadow .15s;cursor:pointer;
+}
+.notif-card:active{box-shadow:var(--sh2)}
+.notif-card-title{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.notif-unread{width:7px;height:7px;background:var(--accent);border-radius:50%;flex-shrink:0}
+.notif-msg{font-size:12px;color:var(--g500);line-height:1.5;margin-bottom:8px}
+.notif-meta{font-size:11px;color:var(--g400);display:flex;align-items:center;gap:10px}
+
+/* ── PROFILE ── */
+.profile-hero{
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  padding:28px 16px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.profile-av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;
+  border:3px solid rgba(255,255,255,.25);margin-bottom:12px}
+.profile-name{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:4px}
+.profile-role{font-size:12px;color:rgba(255,255,255,.5)}
+.info-list{background:#fff}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--g100)}
+.info-row:last-child{border-bottom:none}
+.info-lbl{font-size:12px;color:var(--g400);font-weight:600}
+.info-val{font-size:13px;color:var(--g800);font-weight:700}
+
+/* ── TABS ── */
+.tabs-row{display:flex;background:#fff;border-bottom:2px solid var(--g200);overflow-x:auto;flex-shrink:0}
+.tab{padding:12px 16px;font-size:12px;font-weight:700;color:var(--g400);white-space:nowrap;
+  border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;transition:color .15s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* PRIORITY */
+.pri-c{color:#dc2626;font-weight:800}.pri-h{color:#ea580c;font-weight:700}
+.pri-m{color:#d97706;font-weight:700}.pri-l{color:#16a34a;font-weight:700}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--g400)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-text{font-size:13px;font-weight:600}
+
+/* FAB */
+.fab{
+  position:fixed;right:20px;bottom:calc(var(--nav-h) + 16px);
+  width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--navy2));
+  display:none;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 6px 20px rgba(37,99,235,.4);cursor:pointer;z-index:50;
+  border:none;font-size:24px;line-height:1;
+  transition:transform .15s,box-shadow .15s;
+}
+.fab:active{transform:scale(.92)}
+.fab.visible{display:flex}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{display:none}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--g800);color:#fff;padding:12px 20px;border-radius:var(--r999);
+  font-size:13px;font-weight:600;z-index:300;opacity:0;transition:all .3s;white-space:nowrap;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SETUP GUIDE */
+.setup-step{display:flex;gap:12px;margin-bottom:14px}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-text{font-size:13px;color:var(--g600);line-height:1.6}
+code{background:var(--pale);color:var(--accent);padding:2px 6px;border-radius:5px;font-family:monospace;font-size:11px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">W</div>
+  <div class="splash-name">WorkDesk Pro</div>
+  <div class="splash-sub">Office Portal</div>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-blob b1"></div>
+  <div class="login-blob b2"></div>
+  <div class="login-top">
+    <div class="login-logo-row">
+      <div class="login-icon">W</div>
+      <div><div class="login-brand">WorkDesk Pro</div><div class="login-brand-sub">Office Portal</div></div>
+    </div>
+    <div class="login-h1">Welcome<br/>Back 👋</div>
+    <div class="login-p">Sign in to your employee portal</div>
+  </div>
+  <div class="login-card">
+    <div id="login-err" class="err-msg" style="display:none"></div>
+    <div class="fgroup">
+      <label class="form-lbl">Employee ID</label>
+      <input class="form-inp" id="inp-id" placeholder="e.g. EMP001 or ADMIN01" autocomplete="off" autocapitalize="none"/>
+    </div>
+    <div class="fgroup">
+      <label class="form-lbl">Password</label>
+      <input class="form-inp" id="inp-pass" type="password" placeholder="Enter your password"/>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    <div class="login-hint">
+      <p>🔑 Admin: <strong>ADMIN01</strong> / admin123<br/>👤 Employee: <strong>EMP001</strong> / pass123</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">W</div>
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="top-btn" onclick="goScreen('notifications')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" id="notif-dot" style="display:none"></span>
+      </div>
+      <div class="avatar-top" id="topbar-avatar">?</div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="welcome-banner" id="wb"></div>
+      <div style="padding:12px 16px 0;font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.06em;text-transform:uppercase">Quick Actions</div>
+      <div class="quick-row" id="quick-actions"></div>
+      <div style="padding:0 16px;font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Recent Activity</div>
+      <div id="dash-recent"></div>
+    </div>
+
+    <!-- EMPLOYEES (admin only) -->
+    <div class="screen" id="screen-employees">
+      <div class="page-pad">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div><div class="section-title">Employees</div><div class="section-sub" id="emp-count"></div></div>
+        </div>
+        <div style="position:relative;margin-bottom:14px">
+          <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--g400)" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="finp" style="padding-left:36px" placeholder="Search employees..." oninput="filterEmps(this.value)" id="emp-search"/>
+        </div>
+        <div class="card" id="emp-list" style="margin-bottom:0"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-hero" id="profile-hero"></div>
+      <div style="height:12px;background:var(--g50)"></div>
+      <div class="card" style="margin:0 16px;border-radius:var(--r16)">
+        <div class="card-hd"><span class="card-title">Personal Info</span></div>
+        <div class="info-list" id="profile-info"></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="card" style="margin:0 16px;border-radius:var(--r16)">
+        <div class="card-hd"><span class="card-title">My Leave Requests</span></div>
+        <div id="profile-leaves"></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="card" style="margin:0 16px;border-radius:var(--r16)">
+        <div class="card-hd"><span class="card-title">My Tasks</span></div>
+        <div id="profile-tasks"></div>
+      </div>
+    </div>
+
+    <!-- LEAVE -->
+    <div class="screen" id="screen-leave">
+      <div class="page-pad" style="padding-bottom:8px">
+        <div class="section-title">Leave Requests</div>
+        <div class="tabs-row" id="leave-tabs" style="margin:0 -16px 0;border-radius:0"></div>
+      </div>
+      <div id="leave-list"></div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="screen" id="screen-tasks">
+      <div class="page-pad" style="padding-bottom:8px">
+        <div class="section-title">Tasks</div>
+        <div class="tabs-row" id="task-tabs" style="margin:0 -16px 0;border-radius:0"></div>
+      </div>
+      <div id="task-list"></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="screen" id="screen-notifications">
+      <div class="page-pad" style="padding-bottom:8px">
+        <div class="section-title">Notifications</div>
+        <div class="section-sub">Company announcements</div>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="screen" id="screen-attendance">
+      <div class="page-pad">
+        <div class="section-title">Attendance</div>
+        <div id="att-stats" class="stats-row"></div>
+        <div class="card" id="att-list" style="margin-bottom:0"></div>
+      </div>
+    </div>
+
+    <!-- MORE (admin tools) -->
+    <div class="screen" id="screen-more">
+      <div class="page-pad">
+        <div class="section-title">More</div>
+        <div class="section-sub">Admin tools & settings</div>
+        <div id="more-content"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="fabAction()">+</button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-hd">
+      <span class="modal-title" id="modal-title">Modal</span>
+      <button class="btn btn-outline btn-icon btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-bd" id="modal-body"></div>
+    <div class="modal-ft" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+let STATE = {
+  user: null,
+  employees: [
+    {id:'EMP001',name:'Sarah Johnson',dept:'Engineering',role:'employee',password:'pass123',email:'sarah@company.com',phone:'555-0101',joinDate:'2022-03-15',status:'Active'},
+    {id:'EMP002',name:'Marcus Chen',dept:'Marketing',role:'employee',password:'pass123',email:'marcus@company.com',phone:'555-0102',joinDate:'2021-07-20',status:'Active'},
+    {id:'EMP003',name:'Priya Patel',dept:'HR',role:'employee',password:'pass123',email:'priya@company.com',phone:'555-0103',joinDate:'2023-01-10',status:'Active'},
+    {id:'EMP004',name:'James Williams',dept:'Finance',role:'employee',password:'pass123',email:'james@company.com',phone:'555-0104',joinDate:'2020-09-05',status:'Active'},
+    {id:'EMP005',name:'Aisha Rahman',dept:'Operations',role:'employee',password:'pass123',email:'aisha@company.com',phone:'555-0105',joinDate:'2021-11-12',status:'Active'},
+    {id:'ADMIN01',name:'Admin User',dept:'Management',role:'admin',password:'admin123',email:'admin@company.com',phone:'555-0100',joinDate:'2019-01-01',status:'Active'},
+  ],
+  leaves: [
+    {id:'LV001',empId:'EMP001',empName:'Sarah Johnson',type:'Annual',from:'2025-03-20',to:'2025-03-22',reason:'Family vacation',status:'Pending',applied:'2025-03-10'},
+    {id:'LV002',empId:'EMP002',empName:'Marcus Chen',type:'Sick',from:'2025-03-15',to:'2025-03-15',reason:'Medical appointment',status:'Approved',applied:'2025-03-12'},
+    {id:'LV003',empId:'EMP003',empName:'Priya Patel',type:'Annual',from:'2025-04-01',to:'2025-04-05',reason:'Personal travel',status:'Rejected',applied:'2025-03-08'},
+    {id:'LV004',empId:'EMP004',empName:'James Williams',type:'Emergency',from:'2025-03-18',to:'2025-03-19',reason:'Family emergency',status:'Pending',applied:'2025-03-14'},
+  ],
+  tasks: [
+    {id:'TSK001',title:'Q1 Report Preparation',assignedTo:'EMP004',assignedName:'James Williams',dept:'Finance',due:'2025-03-31',priority:'High',status:'In Progress',desc:'Prepare the quarterly financial report for Q1 2025.'},
+    {id:'TSK002',title:'Website Redesign Review',assignedTo:'EMP002',assignedName:'Marcus Chen',dept:'Marketing',due:'2025-04-10',priority:'Medium',status:'Pending',desc:'Review and approve new website mockups from the design team.'},
+    {id:'TSK003',title:'Performance Reviews',assignedTo:'EMP003',assignedName:'Priya Patel',dept:'HR',due:'2025-04-15',priority:'High',status:'Pending',desc:'Conduct mid-year performance reviews for all staff.'},
+    {id:'TSK004',title:'API Integration Testing',assignedTo:'EMP001',assignedName:'Sarah Johnson',dept:'Engineering',due:'2025-03-28',priority:'Critical',status:'In Progress',desc:'Test and validate the new payment API integration.'},
+    {id:'TSK005',title:'Supply Chain Audit',assignedTo:'EMP005',assignedName:'Aisha Rahman',dept:'Operations',due:'2025-04-05',priority:'Medium',status:'Pending',desc:'Audit current supply chain processes and identify bottlenecks.'},
+  ],
+  notifications: [
+    {id:'NOT001',title:'Office Closed – Public Holiday',message:'The office will be closed on March 25th for the public holiday. All remote work is permitted.',date:'2025-03-10',type:'General',author:'Admin User'},
+    {id:'NOT002',title:'New Health Benefits Package',message:'We are excited to announce an upgraded health benefits package effective April 1st. Please check your email for details.',date:'2025-03-08',type:'HR',author:'Admin User'},
+    {id:'NOT003',title:'System Maintenance – This Weekend',message:'IT systems will undergo scheduled maintenance from Saturday 10PM to Sunday 6AM. Please save your work before leaving Friday.',date:'2025-03-06',type:'IT',author:'Admin User'},
+  ],
+  attendance: [
+    {id:'ATT001',empId:'EMP001',empName:'Sarah Johnson',date:'2025-03-10',checkIn:'09:02',checkOut:'18:05',status:'Present'},
+    {id:'ATT002',empId:'EMP002',empName:'Marcus Chen',date:'2025-03-10',checkIn:'08:55',checkOut:'17:58',status:'Present'},
+    {id:'ATT003',empId:'EMP003',empName:'Priya Patel',date:'2025-03-10',checkIn:'--',checkOut:'--',status:'Absent'},
+    {id:'ATT004',empId:'EMP004',empName:'James Williams',date:'2025-03-10',checkIn:'09:30',checkOut:'18:30',status:'Late'},
+    {id:'ATT005',empId:'EMP005',empName:'Aisha Rahman',date:'2025-03-10',checkIn:'08:45',checkOut:'17:30',status:'Present'},
+  ],
+  readNotifs: [],
+  activeScreen: 'dashboard',
+  leaveTab: 'All',
+  taskTab: 'All',
+};
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const initials = n => n ? n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2) : '?';
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '-';
+const today = () => new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const $ = id => document.getElementById(id);
+const isAdmin = () => STATE.user?.role === 'admin';
+
+function badgeCls(s){
+  return {Active:'bg',Approved:'bg',Present:'bg',Completed:'bg',
+    Pending:'by',Late:'by','In Progress':'bb',
+    Absent:'br',Rejected:'br',Inactive:'bgr',
+    Critical:'br',High:'bo',Medium:'by',Low:'bg',
+    General:'by',HR:'bg',IT:'bb',Finance:'bp',Operations:'bo'}[s]||'bgr';
+}
+function priCls(p){return {Critical:'pri-c',High:'pri-h',Medium:'pri-m',Low:'pri-l'}[p]||''}
+
+function showToast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ── SPLASH + BOOT ─────────────────────────────────────────────────────────────
+window.onload = () => {
+  setTimeout(()=>{
+    $('splash').classList.add('hide');
+    setTimeout(()=>{ $('splash').style.display='none'; $('login-screen').classList.add('active'); },400);
+  },1800);
+};
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+function doLogin(){
+  const id=$('inp-id').value.trim(), pass=$('inp-pass').value;
+  const emp = STATE.employees.find(e=>e.id===id && e.password===pass);
+  if(!emp){ $('login-err').textContent='Invalid Employee ID or password.'; $('login-err').style.display='block'; return; }
+  STATE.user = emp;
+  $('login-screen').classList.remove('active');
+  $('main-app').classList.add('active');
+  initApp();
+}
+
+$('inp-pass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+$('inp-id').addEventListener('keydown', e=>{ if(e.key==='Enter') $('inp-pass').focus(); });
+
+// ── APP INIT ──────────────────────────────────────────────────────────────────
+function initApp(){
+  buildNav();
+  updateTopbar();
+  renderScreen('dashboard');
+}
+
+function buildNav(){
+  const empNav = [
+    {key:'dashboard',icon:iconDash,label:'Home'},
+    {key:'leave',icon:iconLeave,label:'Leave'},
+    {key:'tasks',icon:iconTask,label:'Tasks'},
+    {key:'notifications',icon:iconBell,label:'Alerts'},
+    {key:'profile',icon:iconUser,label:'Profile'},
+  ];
+  const adminNav = [
+    {key:'dashboard',icon:iconDash,label:'Home'},
+    {key:'employees',icon:iconPeople,label:'Staff'},
+    {key:'leave',icon:iconLeave,label:'Leave'},
+    {key:'tasks',icon:iconTask,label:'Tasks'},
+    {key:'more',icon:iconMore,label:'More'},
+  ];
+  const nav = isAdmin() ? adminNav : empNav;
+  $('bottom-nav').innerHTML = nav.map(n=>`
+    <button class="nav-item ${n.key==='dashboard'?'active':''}" id="nav-${n.key}" onclick="goScreen('${n.key}')">
+      ${n.icon}
+      ${n.key==='notifications'?`<span class="nav-badge" id="nav-badge" style="display:none">0</span>`:''}
+      <span class="nav-lbl">${n.label}</span>
+    </button>
+  `).join('');
+  updateNotifBadge();
+}
+
+function updateNotifBadge(){
+  const unread = STATE.notifications.filter(n=>!STATE.readNotifs.includes(n.id)).length;
+  const badge=$('nav-badge');
+  const dot=$('notif-dot');
+  if(badge){badge.textContent=unread;badge.style.display=unread>0?'block':'none';}
+  if(dot) dot.style.display=unread>0?'flex':'none';
+}
+
+function updateTopbar(){
+  const titles={dashboard:'Dashboard',employees:'Employees',profile:'My Profile',leave:'Leave Requests',tasks:'Tasks',notifications:'Notifications',attendance:'Attendance',more:'More'};
+  $('topbar-title').textContent = titles[STATE.activeScreen]||'Portal';
+  $('topbar-avatar').textContent = initials(STATE.user?.name||'?');
+}
+
+function goScreen(key){
+  STATE.activeScreen = key;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const s=$(`screen-${key}`); if(s) s.classList.add('active');
+  const n=$(`nav-${key}`); if(n) n.classList.add('active');
+  updateTopbar();
+  renderScreen(key);
+  // FAB
+  const fab=$('fab');
+  const showFab = isAdmin() && ['employees','leave','tasks','notifications'].includes(key);
+  fab.className = 'fab' + (showFab?' visible':'');
+}
+
+function renderScreen(key){
+  const r={
+    dashboard: renderDashboard,
+    employees: renderEmployees,
+    profile: renderProfile,
+    leave: renderLeave,
+    tasks: renderTasks,
+    notifications: renderNotifications,
+    attendance: renderAttendance,
+    more: renderMore,
+  };
+  if(r[key]) r[key]();
+}
+
+function fabAction(){
+  const k = STATE.activeScreen;
+  if(k==='employees') openAddEmployee();
+  else if(k==='leave') openApplyLeave();
+  else if(k==='tasks') openAssignTask();
+  else if(k==='notifications') openBroadcast();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const u=STATE.user, adm=isAdmin();
+  const hr = new Date().getHours();
+  const greet = hr<12?'Good morning':'hr<17?'Good afternoon':'Good evening';
+  const pendingLeaves = STATE.leaves.filter(l=>l.status==='Pending').length;
+  $('wb').innerHTML=`
+    <div class="wb-hi">${greet} 👋</div>
+    <div class="wb-name">${u.name.split(' ')[0]}</div>
+    <div class="wb-date">${today()}</div>
+    ${adm&&pendingLeaves>0?`<div class="wb-alert">⚠️ ${pendingLeaves} leave request(s) awaiting approval</div>`:''}
+  `;
+
+  const myTasks = adm ? STATE.tasks : STATE.tasks.filter(t=>t.assignedTo===u.id);
+  const myLeaves = adm ? STATE.leaves : STATE.leaves.filter(l=>l.empId===u.id);
+
+  const actions = adm ? [
+    {icon:'👥',label:'Employees',color:'#eff6ff',key:'employees'},
+    {icon:'📅',label:'Leave',color:'#fef3c7',key:'leave'},
+    {icon:'✅',label:'Tasks',color:'#d1fae5',key:'tasks'},
+    {icon:'📢',label:'Notify',color:'#ede9fe',key:'notifications'},
+  ]:[
+    {icon:'📅',label:'Leave',color:'#fef3c7',key:'leave'},
+    {icon:'✅',label:'Tasks',color:'#d1fae5',key:'tasks'},
+    {icon:'🔔',label:'Alerts',color:'#eff6ff',key:'notifications'},
+    {icon:'👤',label:'Profile',color:'#f0fdf4',key:'profile'},
+  ];
+  $('quick-actions').innerHTML = actions.map(a=>`
+    <div class="quick-btn" onclick="goScreen('${a.key}')">
+      <div class="quick-icon" style="background:${a.color};font-size:18px">${a.icon}</div>
+      <div class="quick-lbl">${a.label}</div>
+    </div>
+  `).join('');
+
+  const recentTasks = myTasks.slice(0,3);
+  const recentNotifs = STATE.notifications.slice(0,2);
+  $('dash-recent').innerHTML = `
+    <div class="card" style="margin:0 16px 14px">
+      <div class="card-hd"><span class="card-title">${adm?'Recent Tasks':'My Tasks'}</span><button class="btn btn-outline btn-sm" onclick="goScreen('tasks')" style="font-size:11px;padding:5px 10px">See All</button></div>
+      <div>
+        ${recentTasks.length===0?`<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No tasks</div></div>`
+          :recentTasks.map(t=>`
+          <div class="list-row">
+            <div class="list-main">
+              <div class="list-title">${t.title}</div>
+              <div class="list-sub">${t.assignedName} · Due ${fmtDate(t.due)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+              <span class="badge ${badgeCls(t.priority)}">${t.priority}</span>
+              <span class="badge ${badgeCls(t.status)}">${t.status}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin:0 16px">
+      <div class="card-hd"><span class="card-title">Announcements</span><button class="btn btn-outline btn-sm" onclick="goScreen('notifications')" style="font-size:11px;padding:5px 10px">See All</button></div>
+      <div>
+        ${recentNotifs.map(n=>`
+          <div class="list-row">
+            <div style="width:8px;height:8px;border-radius:50%;background:${n.type==='HR'?'#10b981':n.type==='IT'?'#3b82f6':'#f59e0b'};flex-shrink:0;margin-top:3px"></div>
+            <div class="list-main">
+              <div class="list-title">${n.title}</div>
+              <div class="list-sub">${fmtDate(n.date)}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ── EMPLOYEES ─────────────────────────────────────────────────────────────────
+function renderEmployees(filter=''){
+  const emps = STATE.employees.filter(e=>e.role!=='admin').filter(e=>
+    !filter || e.name.toLowerCase().includes(filter.toLowerCase()) || e.dept.toLowerCase().includes(filter.toLowerCase()) || e.id.toLowerCase().includes(filter.toLowerCase())
+  );
+  $('emp-count').textContent = `${emps.length} employee${emps.length!==1?'s':''}`;
+  $('emp-list').innerHTML = emps.length===0?`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">No employees found</div></div>`
+    :emps.map(e=>`
+    <div class="list-row">
+      <div class="avatar">${initials(e.name)}</div>
+      <div class="list-main">
+        <div class="list-title">${e.name}</div>
+        <div class="list-sub">${e.dept} · <code style="background:var(--pale);color:var(--accent);padding:1px 5px;border-radius:4px;font-size:10px">${e.id}</code></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="badge ${badgeCls(e.status)}">${e.status}</span>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;font-size:10px;padding:4px 8px" onclick="removeEmployee('${e.id}')">Remove</button>
+      </div>
+    </div>`).join('');
+}
+function filterEmps(v){ renderEmployees(v); }
+function removeEmployee(id){
+  STATE.employees = STATE.employees.filter(e=>e.id!==id);
+  renderEmployees($('emp-search')?.value||'');
+  showToast('Employee removed');
+}
+
+// ── PROFILE ───────────────────────────────────────────────────────────────────
+function renderProfile(){
+  const u=STATE.user;
+  $('profile-hero').innerHTML=`
+    <div class="profile-av">${initials(u.name)}</div>
+    <div class="profile-name">${u.name}</div>
+    <div class="profile-role">${u.dept} · ${u.id} · ${u.role==='admin'?'Administrator':'Employee'}</div>
+  `;
+  $('profile-info').innerHTML=`
+    <div class="info-row"><span class="info-lbl">Email</span><span class="info-val">${u.email}</span></div>
+    <div class="info-row"><span class="info-lbl">Phone</span><span class="info-val">${u.phone}</span></div>
+    <div class="info-row"><span class="info-lbl">Department</span><span class="info-val">${u.dept}</span></div>
+    <div class="info-row"><span class="info-lbl">Join Date</span><span class="info-val">${fmtDate(u.joinDate)}</span></div>
+    <div class="info-row"><span class="info-lbl">Status</span><span class="info-val"><span class="badge ${badgeCls(u.status)}">${u.status}</span></span></div>
+  `;
+  const myLeaves = STATE.leaves.filter(l=>l.empId===u.id);
+  $('profile-leaves').innerHTML = myLeaves.length===0?`<div class="empty" style="padding:20px"><div class="empty-icon">📅</div><div class="empty-text">No leave requests</div></div>`
+    :myLeaves.map(l=>`
+    <div class="list-row">
+      <div class="list-main">
+        <div class="list-title">${l.type} Leave</div>
+        <div class="list-sub">${fmtDate(l.from)} – ${fmtDate(l.to)}</div>
+      </div>
+      <span class="badge ${badgeCls(l.status)}">${l.status}</span>
+    </div>`).join('');
+
+  const myTasks = STATE.tasks.filter(t=>t.assignedTo===u.id);
+  $('profile-tasks').innerHTML = myTasks.length===0?`<div class="empty" style="padding:20px"><div class="empty-icon">✅</div><div class="empty-text">No tasks assigned</div></div>`
+    :myTasks.map(t=>`
+    <div class="list-row">
+      <div class="list-main">
+        <div class="list-title">${t.title}</div>
+        <div class="list-sub">Due ${fmtDate(t.due)}</div>
+      </div>
+      <span class="badge ${badgeCls(t.status)}">${t.status}</span>
+    </div>`).join('');
+}
+
+// ── LEAVE ─────────────────────────────────────────────────────────────────────
+function renderLeave(){
+  const tabs=['All','Pending','Approved','Rejected'];
+  $('leave-tabs').innerHTML = tabs.map(t=>`<div class="tab ${STATE.leaveTab===t?'active':''}" onclick="setLeaveTab('${t}')">${t} (${(isAdmin()?STATE.leaves:STATE.leaves.filter(l=>l.empId===STATE.user.id)).filter(l=>t==='All'||l.status===t).length})</div>`).join('');
+  const leaves = (isAdmin()?STATE.leaves:STATE.leaves.filter(l=>l.empId===STATE.user.id))
+    .filter(l=>STATE.leaveTab==='All'||l.status===STATE.leaveTab);
+  $('leave-list').innerHTML = leaves.length===0?`<div class="empty" style="padding:40px 20px"><div class="empty-icon">📅</div><div class="empty-text">No leave requests found</div></div>`
+    :leaves.map(l=>`
+    <div style="margin:0 16px 10px">
+      <div class="card" style="margin:0">
+        <div class="card-bd" style="padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+            <div>
+              ${isAdmin()?`<div style="font-size:11px;color:var(--g400);font-weight:700;margin-bottom:2px">${l.empName}</div>`:''}
+              <div style="font-size:14px;font-weight:800;color:var(--navy)">${l.type} Leave</div>
+              <div style="font-size:12px;color:var(--g500);margin-top:2px">${fmtDate(l.from)} – ${fmtDate(l.to)}</div>
+            </div>
+            <span class="badge ${badgeCls(l.status)}">${l.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--g500);margin-bottom:${isAdmin()&&l.status==='Pending'?'12px':'0'};background:var(--g50);padding:8px 10px;border-radius:8px">${l.reason||'—'}</div>
+          ${isAdmin()&&l.status==='Pending'?`
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-success btn-sm" style="flex:1;justify-content:center" onclick="updateLeave('${l.id}','Approved')">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" style="flex:1;justify-content:center" onclick="updateLeave('${l.id}','Rejected')">✗ Reject</button>
+          </div>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+function setLeaveTab(t){ STATE.leaveTab=t; renderLeave(); }
+function updateLeave(id,status){
+  STATE.leaves = STATE.leaves.map(l=>l.id===id?{...l,status}:l);
+  renderLeave(); renderDashboard();
+  showToast(`Leave ${status.toLowerCase()}!`);
+}
+
+// ── TASKS ─────────────────────────────────────────────────────────────────────
+function renderTasks(){
+  const tabs=['All','Pending','In Progress','Completed'];
+  $('task-tabs').innerHTML = tabs.map(t=>`<div class="tab ${STATE.taskTab===t?'active':''}" onclick="setTaskTab('${t}')">${t}</div>`).join('');
+  const tasks=(isAdmin()?STATE.tasks:STATE.tasks.filter(t=>t.assignedTo===STATE.user.id))
+    .filter(t=>STATE.taskTab==='All'||t.status===STATE.taskTab);
+  $('task-list').innerHTML = tasks.length===0?`<div class="empty" style="padding:40px 20px"><div class="empty-icon">✅</div><div class="empty-text">No tasks found</div></div>`
+    :tasks.map(t=>`
+    <div style="margin:0 16px 10px">
+      <div class="card" style="margin:0">
+        <div class="card-bd" style="padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div style="flex:1;padding-right:8px">
+              <div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:2px">${t.title}</div>
+              <div style="font-size:11px;color:var(--g400)">👤 ${t.assignedName} · 📅 ${fmtDate(t.due)}</div>
+            </div>
+            <span class="badge ${badgeCls(t.status)}">${t.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--g500);background:var(--g50);padding:8px 10px;border-radius:8px;margin-bottom:8px">${t.desc}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="${priCls(t.priority)}" style="font-size:12px">● ${t.priority}</span>
+            ${!isAdmin()&&t.status==='Pending'?`<button class="btn btn-primary btn-sm" onclick="updateTask('${t.id}','In Progress')">Start Task</button>`:''}
+            ${!isAdmin()&&t.status==='In Progress'?`<button class="btn btn-success btn-sm" onclick="updateTask('${t.id}','Completed')">✓ Mark Done</button>`:''}
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function setTaskTab(t){ STATE.taskTab=t; renderTasks(); }
+function updateTask(id,status){
+  STATE.tasks = STATE.tasks.map(t=>t.id===id?{...t,status}:t);
+  renderTasks();
+  showToast(status==='Completed'?'Task completed! 🎉':'Task started!');
+}
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────────────────────
+function renderNotifications(){
+  const typeColor={General:'#f59e0b',HR:'#10b981',IT:'#3b82f6',Finance:'#8b5cf6',Operations:'#ef4444'};
+  $('notif-list').innerHTML = STATE.notifications.map(n=>`
+    <div class="notif-card" style="--nc:${typeColor[n.type]||'#94a3b8'}" onclick="markRead('${n.id}')">
+      <div class="notif-card-title">
+        ${!STATE.readNotifs.includes(n.id)?`<span class="notif-unread"></span>`:''}
+        ${n.title}
+      </div>
+      <div class="notif-msg">${n.message}</div>
+      <div class="notif-meta">
+        <span>📅 ${fmtDate(n.date)}</span>
+        <span class="badge ${badgeCls(n.type)}">${n.type}</span>
+      </div>
+    </div>`).join('');
+}
+function markRead(id){
+  if(!STATE.readNotifs.includes(id)){ STATE.readNotifs.push(id); updateNotifBadge(); renderNotifications(); }
+}
+
+// ── ATTENDANCE ────────────────────────────────────────────────────────────────
+function renderAttendance(){
+  const att = isAdmin() ? STATE.attendance : STATE.attendance.filter(a=>a.empId===STATE.user.id);
+  const counts={Present:0,Absent:0,Late:0};
+  STATE.attendance.forEach(a=>{ if(counts[a.status]!==undefined) counts[a.status]++; });
+  $('att-stats').innerHTML = Object.entries(counts).map(([s,c])=>`
+    <div class="stat-card" style="--sc:${s==='Present'?'#d1fae5':s==='Absent'?'#fee2e2':'#fef3c7'}">
+      <div class="stat-val">${c}</div>
+      <div class="stat-lbl">${s} Today</div>
+      <span class="badge ${badgeCls(s)}" style="margin-top:6px">${s}</span>
+    </div>`).join('');
+  $('att-list').innerHTML = att.length===0?`<div class="empty" style="padding:30px"><div class="empty-icon">🕐</div><div class="empty-text">No records</div></div>`
+    :att.map(a=>`
+    <div class="list-row">
+      ${isAdmin()?`<div class="avatar">${initials(a.empName)}</div>`:''}
+      <div class="list-main">
+        <div class="list-title">${isAdmin()?a.empName:fmtDate(a.date)}</div>
+        <div class="list-sub">${isAdmin()?fmtDate(a.date):''} In: <strong>${a.checkIn}</strong> · Out: <strong>${a.checkOut}</strong></div>
+      </div>
+      <span class="badge ${badgeCls(a.status)}">${a.status}</span>
+    </div>`).join('');
+}
+
+// ── MORE (ADMIN) ──────────────────────────────────────────────────────────────
+function renderMore(){
+  const items=[
+    {icon:'👁️',label:'Attendance',desc:'View all records',onclick:"goScreen('attendance')"},
+    {icon:'🔔',label:'Notifications',desc:'Broadcasts & alerts',onclick:"goScreen('notifications')"},
+    {icon:'📊',label:'Reports',desc:'Stats & summaries',onclick:"showReports()"},
+    {icon:'📋',label:'Google Sheets Setup',desc:'Connect live data',onclick:"showSheetsSetup()"},
+    {icon:'🚪',label:'Sign Out',desc:'Log out of portal',onclick:"doLogout()",danger:true},
+  ];
+  $('more-content').innerHTML = items.map(i=>`
+    <div class="card" style="margin-bottom:10px;cursor:pointer" onclick="${i.onclick}">
+      <div class="card-bd" style="display:flex;align-items:center;gap:14px;padding:14px 16px">
+        <div style="width:42px;height:42px;border-radius:12px;background:${i.danger?'#fee2e2':'var(--g100)'};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${i.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:800;color:${i.danger?'var(--red)':'var(--navy)'}">${i.label}</div>
+          <div style="font-size:12px;color:var(--g400);margin-top:2px">${i.desc}</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--g300)" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>`).join('');
+}
+
+function showReports(){
+  const depts={};
+  STATE.employees.filter(e=>e.role!=='admin').forEach(e=>{ depts[e.dept]=(depts[e.dept]||0)+1; });
+  const total=STATE.employees.filter(e=>e.role!=='admin').length;
+  openModal('📊 Reports', `
+    <div style="margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">By Department</div>
+      ${Object.entries(depts).map(([d,c])=>`
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px"><span>${d}</span><span style="color:var(--accent)">${c}</span></div>
+          <div style="height:6px;background:var(--g100);border-radius:3px;overflow:hidden"><div style="height:100%;background:linear-gradient(to right,var(--accent),var(--navy2));width:${Math.round(c/total*100)}%;border-radius:3px"></div></div>
+        </div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:var(--pale);border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--navy)">${STATE.leaves.filter(l=>l.status==='Pending').length}</div><div style="font-size:11px;color:var(--g500)">Pending Leaves</div></div>
+      <div style="background:#d1fae5;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--navy)">${STATE.tasks.filter(t=>t.status==='Completed').length}</div><div style="font-size:11px;color:var(--g500)">Tasks Done</div></div>
+    </div>
+  `, `<button class="btn btn-outline btn-full" onclick="closeModal()">Close</button>`);
+}
+
+function showSheetsSetup(){
+  openModal('📋 Google Sheets Setup', `
+    <div style="background:var(--pale);border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:10px">Setup Steps</div>
+      <div class="setup-step"><div class="step-num">1</div><div class="step-text">Go to <strong>Google Cloud Console</strong> → Enable <strong>Sheets API</strong></div></div>
+      <div class="setup-step"><div class="step-num">2</div><div class="step-text">Create an <strong>API Key</strong> under Credentials</div></div>
+      <div class="setup-step"><div class="step-num">3</div><div class="step-text">Create a Google Sheet with 5 tabs:<br/><code>Employees, Leaves, Tasks, Notifications, Attendance</code></div></div>
+      <div class="setup-step"><div class="step-num">4</div><div class="step-text">Copy the <strong>Spreadsheet ID</strong> from the sheet URL</div></div>
+      <div class="setup-step" style="margin-bottom:0"><div class="step-num">5</div><div class="step-text">Enter credentials below & save</div></div>
+    </div>
+    <div class="fgroup">
+      <label class="flbl">Google API Key</label>
+      <input class="finp" id="gs-api" placeholder="AIzaSyXXXXXXXXXXXXX"/>
+    </div>
+    <div class="fgroup" style="margin-bottom:0">
+      <label class="flbl">Spreadsheet ID</label>
+      <input class="finp" id="gs-id" placeholder="1BxiMVs0XRA5nFMd..."/>
+    </div>
+  `, `
+    <button class="btn btn-outline" style="flex:1;justify-content:center" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveSheets()">Save Config</button>
+  `);
+}
+function saveSheets(){ closeModal(); showToast('✅ Config saved!'); }
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function openModal(title, body, footer=''){
+  $('modal-title').textContent=title;
+  $('modal-body').innerHTML=body;
+  $('modal-footer').innerHTML=footer;
+  $('modal-overlay').classList.add('open');
+}
+function closeModal(){ $('modal-overlay').classList.remove('open'); }
+
+function openAddEmployee(){
+  openModal('👤 Add Employee', `
+    <div class="frow" style="margin-bottom:14px">
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">Employee ID *</label><input class="finp" id="ne-id" placeholder="EMP006"/></div>
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">Full Name *</label><input class="finp" id="ne-name" placeholder="Jane Smith"/></div>
+    </div>
+    <div class="frow" style="margin-bottom:14px">
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">Department</label>
+        <select class="fsel" id="ne-dept">
+          ${['Engineering','Marketing','HR','Finance','Operations','Sales','Design','Legal'].map(d=>`<option>${d}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">Join Date</label><input class="finp" id="ne-date" type="date"/></div>
+    </div>
+    <div class="fgroup"><label class="flbl">Email</label><input class="finp" id="ne-email" placeholder="jane@company.com" type="email"/></div>
+    <div class="fgroup" style="margin-bottom:0"><label class="flbl">Phone</label><input class="finp" id="ne-phone" placeholder="555-0106"/></div>
+  `,`
+    <button class="btn btn-outline" style="flex:1;justify-content:center" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveEmployee()">Add Employee</button>
+  `);
+}
+function saveEmployee(){
+  const id=$('ne-id').value.trim(), name=$('ne-name').value.trim();
+  if(!id||!name){ showToast('⚠️ ID and Name required'); return; }
+  STATE.employees.push({id,name,dept:$('ne-dept').value,email:$('ne-email').value,phone:$('ne-phone').value,joinDate:$('ne-date').value,role:'employee',password:'pass123',status:'Active'});
+  closeModal(); renderEmployees(); showToast('✅ Employee added!');
+}
+
+function openApplyLeave(){
+  openModal('📅 Apply for Leave', `
+    <div class="fgroup"><label class="flbl">Leave Type</label>
+      <select class="fsel" id="nl-type">
+        ${['Annual','Sick','Maternity','Paternity','Emergency','Unpaid'].map(t=>`<option>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="frow" style="margin-bottom:14px">
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">From Date</label><input class="finp" id="nl-from" type="date"/></div>
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">To Date</label><input class="finp" id="nl-to" type="date"/></div>
+    </div>
+    <div class="fgroup" style="margin-bottom:0"><label class="flbl">Reason</label><textarea class="ftxt" id="nl-reason" placeholder="Brief reason..."></textarea></div>
+  `,`
+    <button class="btn btn-outline" style="flex:1;justify-content:center" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="submitLeave()">Submit Request</button>
+  `);
+}
+function submitLeave(){
+  const from=$('nl-from').value, to=$('nl-to').value;
+  if(!from||!to){ showToast('⚠️ Dates required'); return; }
+  STATE.leaves.unshift({id:`LV${Date.now()}`,empId:STATE.user.id,empName:STATE.user.name,type:$('nl-type').value,from,to,reason:$('nl-reason').value,status:'Pending',applied:new Date().toISOString().slice(0,10)});
+  closeModal(); renderLeave(); showToast('✅ Leave request submitted!');
+}
+
+function openAssignTask(){
+  openModal('✅ Assign Task', `
+    <div class="fgroup"><label class="flbl">Task Title *</label><input class="finp" id="nt-title" placeholder="Task name..."/></div>
+    <div class="frow" style="margin-bottom:14px">
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">Assign To *</label>
+        <select class="fsel" id="nt-emp">
+          <option value="">Select employee...</option>
+          ${STATE.employees.filter(e=>e.role!=='admin').map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fgroup" style="margin-bottom:0"><label class="flbl">Priority</label>
+        <select class="fsel" id="nt-pri">
+          ${['Critical','High','Medium','Low'].map(p=>`<option>${p}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="fgroup"><label class="flbl">Due Date</label><input class="finp" id="nt-due" type="date"/></div>
+    <div class="fgroup" style="margin-bottom:0"><label class="flbl">Description</label><textarea class="ftxt" id="nt-desc" placeholder="Task details..."></textarea></div>
+  `,`
+    <button class="btn btn-outline" style="flex:1;justify-content:center" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveTask()">Assign Task</button>
+  `);
+}
+function saveTask(){
+  const title=$('nt-title').value.trim(), empId=$('nt-emp').value;
+  if(!title||!empId){ showToast('⚠️ Title and employee required'); return; }
+  const emp=STATE.employees.find(e=>e.id===empId);
+  STATE.tasks.unshift({id:`TSK${Date.now()}`,title,assignedTo:empId,assignedName:emp?.name||'',dept:emp?.dept||'',due:$('nt-due').value,priority:$('nt-pri').value,status:'Pending',desc:$('nt-desc').value});
+  closeModal(); renderTasks(); showToast('✅ Task assigned!');
+}
+
+function openBroadcast(){
+  openModal('📢 Broadcast Notification', `
+    <div style="background:var(--pale);border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--accent);font-weight:600">
+      📣 This will be visible to all employees when they log in.
+    </div>
+    <div class="fgroup"><label class="flbl">Title *</label><input class="finp" id="nn-title" placeholder="e.g. Office Closed Tomorrow"/></div>
+    <div class="fgroup"><label class="flbl">Category</label>
+      <select class="fsel" id="nn-type">
+        ${['General','HR','IT','Finance','Operations'].map(t=>`<option>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="fgroup" style="margin-bottom:0"><label class="flbl">Message *</label><textarea class="ftxt" id="nn-msg" style="min-height:100px" placeholder="Write your announcement here..."></textarea></div>
+  `,`
+    <button class="btn btn-outline" style="flex:1;justify-content:center" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="sendBroadcast()">📢 Send to All</button>
+  `);
+}
+function sendBroadcast(){
+  const title=$('nn-title').value.trim(), msg=$('nn-msg').value.trim();
+  if(!title||!msg){ showToast('⚠️ Title and message required'); return; }
+  STATE.notifications.unshift({id:`NOT${Date.now()}`,title,message:msg,type:$('nn-type').value,date:new Date().toISOString().slice(0,10),author:STATE.user.name});
+  closeModal(); renderNotifications(); updateNotifBadge(); showToast('📢 Notification sent to all!');
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────────────────────
+function doLogout(){
+  STATE.user=null;
+  $('main-app').classList.remove('active');
+  $('login-screen').classList.add('active');
+  $('inp-id').value=''; $('inp-pass').value='';
+  $('login-err').style.display='none';
+  closeModal();
+}
+
+// ── SVG ICONS ─────────────────────────────────────────────────────────────────
+const iconDash=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`;
+const iconPeople=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>`;
+const iconLeave=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+const iconTask=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`;
+const iconBell=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
+const iconUser=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const iconMore=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+</script>
+</body>
+</html>
